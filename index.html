@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💜</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top, #3a0a5c, #12001f);
+  color: white;
+  overflow: hidden;
+}
+
+h1 {
+  text-align: center;
+  margin-top: 30px;
+  font-size: 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 140px);
+  gap: 20px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.letter {
+  width: 140px;
+  height: 100px;
+  background: linear-gradient(145deg, #7b3fbf, #5e2a84);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.3s;
+  position: relative;
+}
+
+.letter.locked {
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.letter::after {
+  content: "✉️";
+  font-size: 28px;
+}
+
+.letter:hover:not(.locked) {
+  transform: scale(1.1) rotate(-2deg);
+  box-shadow: 0 0 15px #c084fc;
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: #2a0a44;
+  padding: 30px;
+  border-radius: 15px;
+  max-width: 700px;
+  text-align: left;
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: scale(0.9);} 
+  to {opacity: 1; transform: scale(1);} 
+}
+
+button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #a56eff;
+  color: white;
+  cursor: pointer;
+}
+
+.final {
+  display: none;
+  text-align: center;
+  margin-top: 40px;
+  font-size: 22px;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+  animation: fadeIn 1s ease;
+}
+
+.heart {
+  font-size: 40px;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% {transform: scale(1);} 
+  50% {transform: scale(1.2);} 
+  100% {transform: scale(1);} 
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<h1>Open These Letters, My Love 💜</h1>
+<div class="grid" id="grid"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <p id="poem"></p>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<div class="final" id="finalLetter">
+  <div class="heart">💜</div>
+  <p>
+    My love,
+    after every letter you've opened, every word you've read,
+    I hope you felt even just a fraction of what my heart carries for you.
+    
+    Because no matter how many poems I write,
+    I still fall short of describing how much you mean to me.
+    
+    You came into my life quietly… but stayed loudly in my heart.
+    You became my comfort, my safe place, my reason to keep going.
+    
+    And if there’s one thing I’ll always be certain of—
+    it’s that I am endlessly grateful to call you mine.
+    
+    I love you. Always have. Always will.
+  </p>
+</div>
+
+<!-- YOUR MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const poems = [
+`I never believed in timing until you happened.
+You came into my life quietly,
+but somehow, you became the loudest part of my heart.
+
+You made everything feel softer,
+like the world finally paused just enough
+for me to breathe again.`,
+
+`There are days I look at you
+and I still can't believe you're mine.
+
+Not in a possessive way,
+but in a grateful, almost overwhelming way—
+like I was given something
+I never thought I deserved.`,
+
+`You changed me without even trying.
+
+Your presence became my peace,
+your voice became my favorite sound,
+and loving you became my safest place.`,
+
+`If I could freeze time,
+I would choose the quiet moments with you.
+
+Because love with you
+isn't always loud—
+sometimes it's just real.`,
+
+`There’s something about you
+that makes everything else fade.
+
+Like no matter how heavy life gets,
+one thought of you
+makes it lighter.`,
+
+`I didn’t expect to feel this deeply.
+
+But now that I do,
+I can't imagine a life
+where you don’t exist in it.`,
+
+`You are not perfect—
+and that’s exactly why I love you.
+
+Because you're real,
+you stay,
+and you care.`,
+
+`Sometimes I just sit and think about you.
+
+And somehow,
+even that doesn’t feel like enough.`,
+
+`If loving you was a journey,
+I’d get lost in it willingly.
+
+Because every moment with you
+is worth it.`,
+
+`If the world asked me
+what I’m most grateful for—
+
+It’s you.
+
+Always you.`
+];
+
+let current = 0;
+const grid = document.getElementById("grid");
+
+poems.forEach((_, i) => {
+  const div = document.createElement("div");
+  div.className = "letter" + (i === 0 ? "" : " locked");
+  div.onclick = () => openLetter(i);
+  grid.appendChild(div);
+});
+
+function openLetter(i) {
+  if (i !== current) return;
+
+  document.getElementById("poem").innerText = poems[i];
+  document.getElementById("modal").style.display = "flex";
+
+  current++;
+  if (grid.children[current]) {
+    grid.children[current].classList.remove("locked");
+  }
+
+  if (current === 10) {
+    document.getElementById("finalLetter").style.display = "block";
+  }
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+// MUSIC FADE-IN
+const music = document.getElementById("bgMusic");
+music.volume = 0;
+
+window.addEventListener("click", () => {
+  music.play();
+  let vol = 0;
+  const fade = setInterval(() => {
+    if (vol < 0.5) {
+      vol += 0.02;
+      music.volume = vol;
+    } else clearInterval(fade);
+  }, 200);
+}, { once: true });
+
+// PARTICLES
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2,
+    d: Math.random() * 1
+  });
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "rgba(200,150,255,0.6)";
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  update();
+}
+
+function update() {
+  particles.forEach(p => {
+    p.y += p.d;
+    if (p.y > canvas.height) {
+      p.y = 0;
+      p.x = Math.random() * canvas.width;
+    }
+  });
+}
+
+setInterval(draw, 30);
+</script>
+
+</body>
+</html>
